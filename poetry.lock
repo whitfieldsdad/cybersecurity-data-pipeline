@@ -378,7 +378,7 @@ xlsxwriter = ">=3.0"
 type = "git"
 url = "https://github.com/whitfieldsdad/hodgepodge"
 reference = "HEAD"
-resolved_reference = "6a8c3f8b85c2e4fcd031f8b9e174c3fc7a53ff82"
+resolved_reference = "9fda3072f5fa8cfd85725546b902c2ab0e384428"
 
 [[package]]
 name = "idna"
