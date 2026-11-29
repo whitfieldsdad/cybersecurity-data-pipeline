@@ -2,7 +2,7 @@ SET preserve_insertion_order = false;
 
 -- Metasploit modules
 CREATE OR REPLACE TABLE _modules AS (
-    SELECT * FROM read_json('{{ data_dir }}/layers/silver/processed/metasploit-framework/modules.jsonl')
+    SELECT * FROM read_json('{{ data_dir }}/layers/bronze/raw/metasploit-framework/modules.jsonl')
 );
 
 CREATE OR REPLACE TABLE modules AS (
