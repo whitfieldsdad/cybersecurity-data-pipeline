@@ -1,0 +1,30 @@
+digraph G {
+    rankdir=LR;
+    node [shape=box];
+    edge [color=blue];
+    splines=polyline;
+    
+    git;
+    cisa_kev;
+    cvss_vectors;
+    epss;
+    metasploit_framework;
+    mitre_attack;
+    mitre_capec;
+    mitre_cve;
+    mitre_cwe;
+    stix2;
+    vulnerability_database;
+
+    git -> epss;
+    git -> metasploit_framework;
+    git -> mitre_attack;
+    git -> mitre_capec;
+    git -> mitre_cve;
+    git -> stix2;
+    mitre_cve -> cvss_vectors;
+    cvss_vectors -> vulnerability_database;
+    metasploit_framework -> vulnerability_database;
+    cisa_kev -> vulnerability_database;
+    epss -> vulnerability_database;
+}
