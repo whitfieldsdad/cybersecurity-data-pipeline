@@ -1,6 +1,9 @@
 SET preserve_insertion_order = false;
 SET memory_limit = '8GB';
 
+-- Organization IDs are cast from UUID to VARCHAR: DuckDB writes UUIDs to Parquet as 16-byte binary values, which
+-- readers without a UUID type (e.g. Polars) return as raw bytes.
+
 -- CVEs (raw)
 CREATE OR REPLACE TEMP TABLE _cves AS (
     SELECT
@@ -70,7 +73,7 @@ CREATE OR REPLACE TABLE cves_to_ssvc AS (
     WITH ssvc_metrics AS (
         SELECT
             cveMetadata.cveId AS cve_id,
-            adp_container.providerMetadata.orgId AS org_id,
+            adp_container.providerMetadata.orgId::VARCHAR AS org_id,
             metric.other.content.timestamp AS "timestamp",
             metric.other.content.role AS ssvc_role,
             metric.other.content.version AS ssvc_version,
@@ -99,7 +102,7 @@ CREATE OR REPLACE TABLE cves_to_ssvc AS (
 CREATE OR REPLACE TABLE cves_to_cnas AS (
     SELECT DISTINCT
         cveMetadata.cveId AS cve_id,
-        cveMetadata.assignerOrgId AS "cna_id"
+        cveMetadata.assignerOrgId::VARCHAR AS "cna_id"
     FROM _cves
 );
 
@@ -107,7 +110,7 @@ CREATE OR REPLACE TABLE cves_to_cnas AS (
 -- Certificate Naming Authorities (CNAs)
 CREATE OR REPLACE TABLE cna_organizations AS (
     SELECT DISTINCT
-        cveMetadata.assignerOrgId AS "id",
+        cveMetadata.assignerOrgId::VARCHAR AS "id",
         cveMetadata.assignerShortName AS "name"
     FROM _cves
 );
@@ -116,7 +119,7 @@ CREATE OR REPLACE TABLE cna_organizations AS (
 -- Authorized Data Publishers (ADP)
 CREATE OR REPLACE TABLE adp_organizations AS (
     SELECT DISTINCT
-        UNNEST([{'id': a.providerMetadata.orgId, 'name': a.providerMetadata.shortName} FOR a IN containers.adp], recursive := true)
+        UNNEST([{'id': a.providerMetadata.orgId::VARCHAR, 'name': a.providerMetadata.shortName} FOR a IN containers.adp], recursive := true)
     FROM _cves
 );
 
