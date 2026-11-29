@@ -5,13 +5,13 @@ from metaflow import step
 from pipeline.flows.base.flow import BaseFlow
 from pipeline import util
 
-from pipeline.constants import DATA_DIR, BRONZE_GIT_DIR, SILVER_PROCESSED_DIR, SILVER_RELATIONAL_DIR
+from pipeline.constants import DATA_DIR, BRONZE_GIT_DIR, BRONZE_RAW_DIR, SILVER_RELATIONAL_DIR
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 J2_FILE = os.path.join(DIR, "etl.sql.j2")
 
 MODULE_METADATA_PATH = os.path.join(BRONZE_GIT_DIR, 'rapid7', 'metasploit-framework', 'db', 'modules_metadata_base.json')
-UNPACKED_MODULE_METADATA_PATH = os.path.join(SILVER_PROCESSED_DIR, 'metasploit-framework', 'modules.jsonl')
+UNPACKED_MODULE_METADATA_PATH = os.path.join(BRONZE_RAW_DIR, 'metasploit-framework', 'modules.jsonl')
 
 
 class Flow(BaseFlow):
@@ -21,7 +21,7 @@ class Flow(BaseFlow):
 
     @step
     def unpack(self):
-        for directory in [BRONZE_GIT_DIR, SILVER_PROCESSED_DIR, SILVER_RELATIONAL_DIR]:
+        for directory in [BRONZE_GIT_DIR, BRONZE_RAW_DIR, SILVER_RELATIONAL_DIR]:
             subdirectory = os.path.join(directory, 'metasploit-framework')
             os.makedirs(subdirectory, exist_ok=True)
         
