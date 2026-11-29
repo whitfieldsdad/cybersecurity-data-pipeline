@@ -4,67 +4,29 @@ from pipeline.flows.base.flow import BaseFlow
 from pipeline.constants import BRONZE_RAW_DIR, SILVER_PROCESSED_DIR, \
     SILVER_RELATIONAL_DIR, SILVER_STIX2_DIR
 
-from typing import Any, Iterator
-
 import fnmatch
-import genson
 import glob
-import gzip
 import hodgepodge.json_schema
 import json
 import os
-import polars as pl
 
 MAX_THREADS = 4
 
 INPUT_FILE_PATTERNS = [
-    f'{BRONZE_RAW_DIR}/*/*.json',
-    f'{SILVER_PROCESSED_DIR}/*/*.json',
-    f'{SILVER_PROCESSED_DIR}/*/*.parquet',
-    f'{SILVER_PROCESSED_DIR}/*/*.jsonl.gz',
-    f'{SILVER_RELATIONAL_DIR}/*/*.json',
-    f'{SILVER_RELATIONAL_DIR}/*/*.parquet',
-    f'{SILVER_RELATIONAL_DIR}/*/*.jsonl.gz',
-    f'{SILVER_STIX2_DIR}/*/stix2-bundle.json',
-    f'{SILVER_STIX2_DIR}/*/*/stix2-bundle.json',
+    #f'{BRONZE_RAW_DIR}/*/*.json',
+    f'{BRONZE_RAW_DIR}/*/*.jsonl',
+    #f'{SILVER_PROCESSED_DIR}/*/*.json',
+    #f'{SILVER_PROCESSED_DIR}/*/*.parquet',
+    #f'{SILVER_PROCESSED_DIR}/*/*.jsonl.gz',
+    #f'{SILVER_RELATIONAL_DIR}/*/*.json',
+    #f'{SILVER_RELATIONAL_DIR}/*/*.parquet',
+    #f'{SILVER_RELATIONAL_DIR}/*/*.jsonl.gz',
+    #f'{SILVER_STIX2_DIR}/*/stix2-bundle.json',
+    #f'{SILVER_STIX2_DIR}/*/*/stix2-bundle.json',
 ]
 IGNORED_FILE_PATTERNS = [
     '*.json-schema.json'
 ]
-
-# Parquet files have a fixed, typed schema, so a sample of rows is enough to describe them (some of them have
-# hundreds of millions of rows, which would need hundreds of GB of RAM as Python dictionaries).
-PARQUET_SAMPLE_ROWS = 100_000
-
-
-def get_json_schema_from_file(path: str) -> dict:
-    """
-    Generate a JSON schema from a file without holding all of its records in memory at once.
-    """
-    builder = genson.SchemaBuilder()
-    for record in _iter_records(path):
-        builder.add_object(record)
-    return builder.to_schema()
-
-
-def _iter_records(path: str) -> Iterator[Any]:
-    if path.endswith('.parquet'):
-        df = pl.scan_parquet(path).head(PARQUET_SAMPLE_ROWS).collect()
-        yield from json.loads(json.dumps(df.to_dicts(), cls=JSONEncoder))
-    elif path.endswith('.jsonl.gz'):
-        with gzip.open(path, 'rt', encoding='utf-8') as f:
-            for line in f:
-                if line.strip():
-                    yield json.loads(line)
-    elif path.endswith('.json'):
-        with open(path, encoding='utf-8') as f:
-            data = json.load(f)
-        if isinstance(data, list):
-            yield from data
-        else:
-            yield data
-    else:
-        raise ValueError(f'Unsupported file type (path: {path})')
 
 
 class Flow(BaseFlow):
@@ -98,7 +60,7 @@ class Flow(BaseFlow):
         
         # Generate a JSON schema and save it to a file.
         print(f'Generating JSON schema for file: {input_file}', flush=True)
-        json_schema = get_json_schema_from_file(input_file)
+        json_schema = hodgepodge.json_schema.get_json_schema_from_file(input_file)
         with open(json_schema_json_file, "w") as f:
             json.dump(json_schema, f, cls=JSONEncoder)
 
