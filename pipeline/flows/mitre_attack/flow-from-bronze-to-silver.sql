@@ -435,6 +435,8 @@ COPY data_sources TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relationa
 COPY data_components TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/data-components.parquet';
 COPY log_sources TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/log-sources.parquet';
 
+COPY analytics_to_log_sources TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/analytics-to-log-sources.parquet';
+
 COPY tactics_to_techniques TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/tactics-to-techniques.parquet';
 
 COPY techniques_to_intrusion_sets TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/techniques-to-intrusion-sets.parquet';
@@ -448,12 +450,8 @@ COPY campaigns_to_intrusion_sets TO '/home/tyler/src/whitfieldsdad/data/layers/s
 COPY campaigns_to_techniques TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/campaigns-to-techniques.parquet';
 COPY campaigns_to_tools TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/campaigns-to-tools.parquet';
 COPY campaigns_to_malware TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/campaigns-to-malware.parquet';
-COPY detection_strategies_to_techniques TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/detection-strategies-to-techniques.parquet';
-COPY intrusion_sets_to_techniques TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/intrusion-sets-to-techniques.parquet';
 
-COPY campaigns_to_tools TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/campaigns-to-tools.parquet';
-COPY campaigns_to_malware TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/campaigns-to-malware.parquet';
-COPY campaigns_to_techniques TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/campaigns-to-techniques.parquet';
+COPY intrusion_sets_to_techniques TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/intrusion-sets-to-techniques.parquet';
 
 COPY detection_strategies_to_techniques TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/detection-strategies-to-techniques.parquet';
 COPY detection_strategies_to_analytics TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/detection-strategies-to-analytics.parquet';

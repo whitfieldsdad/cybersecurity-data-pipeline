@@ -72,10 +72,6 @@ CREATE OR REPLACE TABLE _techniques_to_courses_of_action AS (
     SELECT * FROM '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/techniques-to-courses-of-action.parquet'
 );
 
-CREATE OR REPLACE TABLE _intrusion_sets_to_techniques AS (
-    SELECT * FROM '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/intrusion-sets-to-techniques.parquet'
-);
-
 CREATE OR REPLACE TABLE _campaigns_to_intrusion_sets AS (
     SELECT * FROM '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/campaigns-to-intrusion-sets.parquet'
 );
