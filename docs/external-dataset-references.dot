@@ -12,8 +12,6 @@ digraph G {
     epss [label="EPSS"];
     metasploit_framework [label="Metasploit Framework"];
 
-    vulnerability_database [label="Vulnerability database"];
-
     cisa_kev -> mitre_cve;
     cisa_kev -> mitre_cwe;
 
@@ -32,9 +30,4 @@ digraph G {
     
     mitre_cve -> metasploit_framework;
     mitre_cve -> mitre_cwe;
-    
-    vulnerability_database -> cisa_kev;
-    vulnerability_database -> epss;
-    vulnerability_database -> metasploit_framework;
-    vulnerability_database -> mitre_cve;
 }
