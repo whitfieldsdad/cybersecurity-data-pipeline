@@ -1,6 +1,6 @@
 from metaflow import step
 from pipeline.flows.base.flow import BaseFlow
-from pipeline.constants import BRONZE_RAW_DIR, SILVER_PROCESSED_DIR
+from pipeline.constants import BRONZE_RAW_DIR, BRONZE_RAW_DIR
 
 import cwe.client
 import os
@@ -9,7 +9,7 @@ DIR = os.path.dirname(os.path.abspath(__file__))
 J2_FILE = os.path.join(DIR, "etl.sql.j2")
 
 RAW_CWE_PATH = os.path.join(BRONZE_RAW_DIR, "mitre-cwe/weakness-catalog.xml")
-PROCESSED_CWE_PATH = os.path.join(SILVER_PROCESSED_DIR, "mitre-cwe/weakness-catalog.json")
+PROCESSED_CWE_PATH = os.path.join(BRONZE_RAW_DIR, "mitre-cwe/weakness-catalog.json")
 
 
 class Flow(BaseFlow):
