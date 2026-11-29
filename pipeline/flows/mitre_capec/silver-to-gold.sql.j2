@@ -1,0 +1,7 @@
+SET preserve_insertion_order = false;
+
+CREATE OR REPLACE TABLE _techniques AS (
+    SELECT * FROM '{{ data_dir }}/layers/silver/relational/mitre-capec/techniques.parquet'
+);
+
+COPY _techniques TO '{{ data_dir }}/layers/gold/analyst/mitre-capec/techniques.parquet';
