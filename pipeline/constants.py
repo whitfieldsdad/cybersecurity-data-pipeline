@@ -42,9 +42,8 @@ BRONZE_GIT_DIR = os.path.join(BRONZE_DIR, 'git')
 BRONZE_RAW_DIR = os.path.join(BRONZE_DIR, 'raw')
 
 SILVER_STIX2_DIR = os.path.join(SILVER_DIR, 'stix2')
-SILVER_RELATIONAL_DIR = os.path.join(SILVER_DIR, 'relational')
 SILVER_PROCESSED_DIR = os.path.join(SILVER_DIR, 'processed')
+SILVER_RELATIONAL_DIR = os.path.join(SILVER_DIR, 'relational')
 SILVER_HIVE_DIR = os.path.join(SILVER_DIR, 'hive')
 
 GOLD_ANALYST_DIR = os.path.join(GOLD_DIR, 'analyst')
-GOLD_REPORTS_DIR = os.path.join(GOLD_DIR, 'reports')
