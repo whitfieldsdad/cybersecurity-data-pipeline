@@ -1,3 +1,5 @@
+from typing import List
+
 import click
 from metaflow import Runner
 
@@ -18,11 +20,17 @@ FLOWS = [
 
 
 @click.command()
-@click.argument("stage", required=False)
-def main(stage):
-    stages = [stage] if stage else FLOWS
+@click.argument("stages", nargs=-1, required=False, default=FLOWS)
+def main(stages: List[str]):
+    stages = list(stages) if stages else FLOWS
+    stages = [stage.replace('-', '_') for stage in stages]
+
+    # Ensure that all specified stages are valid
+    invalid_stages = [stage for stage in stages if stage not in FLOWS]
+    if invalid_stages:
+        raise SystemExit(f"Invalid stages specified: {', '.join(invalid_stages)}")
+
     for name in stages:
-        name = name.replace('-', '_')
         with Runner(f"pipeline/flows/{name}/flow.py").run() as running:
             print(f"{name}: {running.status}")
             if running.status != "successful":
