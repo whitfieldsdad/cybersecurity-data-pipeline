@@ -12,7 +12,8 @@ FLOWS = [
     "mitre_cve",
     "cvss_vectors", 
     "epss",
-    "vulnerability_database"
+    "vulnerability_database",
+    "schemas",
 ]
 
 
