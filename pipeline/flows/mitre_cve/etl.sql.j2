@@ -1,9 +1,6 @@
 SET preserve_insertion_order = false;
 SET memory_limit = '8GB';
 
--- Organization IDs are cast from UUID to VARCHAR: DuckDB writes UUIDs to Parquet as 16-byte binary values, which
--- readers without a UUID type (e.g. Polars) return as raw bytes.
-
 -- CVEs (raw)
 CREATE OR REPLACE TEMP TABLE _cves AS (
     SELECT
@@ -53,7 +50,6 @@ CREATE OR REPLACE TABLE cves_to_cvss_vectors AS (
 
 
 -- CVEs to CWEs (i.e. vulnerabilities to weaknesses)
--- * Flatten problemTypes -> descriptions -> cweId in one pass and UNNEST once
 CREATE OR REPLACE TABLE cves_to_cwes AS (
     SELECT
         cve_id,
@@ -159,7 +155,6 @@ CREATE OR REPLACE TABLE cves_to_external_references AS (
     )
 );
 
-
 -- CVEs to Metasploit modules
 CREATE OR REPLACE TABLE cves_to_metasploit_modules AS (
     SELECT
@@ -176,7 +171,6 @@ CREATE OR REPLACE TABLE cves_to_metasploit_modules AS (
     )
     WHERE module != ''
 );
-
 
 COPY (SELECT * FROM cves ORDER BY id DESC) TO '{{ data_dir }}/layers/silver/relational/mitre-cve/cves.parquet' (FORMAT parquet, COMPRESSION snappy);
 COPY (SELECT * FROM cves_to_cvss_vectors ORDER BY cve_id DESC) TO '{{ data_dir }}/layers/silver/relational/mitre-cve/cves-to-cvss-vectors.parquet' (FORMAT parquet, COMPRESSION snappy);
