@@ -10,8 +10,9 @@ from pipeline.constants import DATA_DIR, SILVER_RELATIONAL_DIR, GOLD_ANALYST_DIR
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 
-ETL_A = os.path.join(DIR, "flow-from-bronze-to-silver.sql.j2")
-ETL_B = os.path.join(DIR, "flow-from-silver-to-gold.sql.j2")
+ETL_DIR = os.path.join(DIR, "etl")
+ETL_A = os.path.join(ETL_DIR, "bronze-to-silver.sql.j2")
+ETL_B = os.path.join(ETL_DIR, "silver-to-gold.sql.j2")
 
 WORKBOOKS_DIR = os.path.join(DIR, "workbooks")
 WORKBOOK_TEMPLATES = glob.glob(os.path.join(WORKBOOKS_DIR, '*.json.j2'))
@@ -28,8 +29,7 @@ class Flow(BaseFlow):
             os.makedirs(os.path.join(directory, 'mitre-attack'), exist_ok=True)
 
         steps = [
-            ETL_A,
-            ETL_B,
+            ETL_A, ETL_B
         ]
         for step in steps:
             util.run_sql_template_file(step, data_dir=DATA_DIR)
