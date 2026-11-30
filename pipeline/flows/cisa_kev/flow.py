@@ -1,3 +1,4 @@
+import glob
 import json
 import os
 
@@ -5,11 +6,16 @@ from metaflow import step
 from pipeline.flows.base.flow import BaseFlow
 import requests
 from pipeline import util
-from pipeline.constants import BRONZE_RAW_DIR, DATA_DIR, SILVER_RELATIONAL_DIR
+from pipeline.constants import BRONZE_RAW_DIR, DATA_DIR, GOLD_ANALYST_DIR, SILVER_RELATIONAL_DIR
 
 DIR = os.path.dirname(os.path.abspath(__file__))
-SQL_FILE = os.path.join(DIR, "etl.sql")
-SQL_J2_FILE = os.path.join(DIR, "etl.sql.j2")
+
+ETL_DIR = os.path.join(DIR, "etl")
+ETL_A = os.path.join(ETL_DIR, "bronze-to-silver.sql.j2")
+ETL_B = os.path.join(ETL_DIR, "silver-to-gold.sql.j2")
+
+WORKBOOKS_DIR = os.path.join(DIR, "workbooks")
+WORKBOOK_TEMPLATES = glob.glob(os.path.join(WORKBOOKS_DIR, '*.json.j2'))
 
 DOWNLOAD_URL = 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
 DOWNLOAD_PATH = os.path.join(BRONZE_RAW_DIR, 'cisa-kev', 'known_exploited_vulnerabilities.json')
@@ -18,10 +24,10 @@ DOWNLOAD_PATH = os.path.join(BRONZE_RAW_DIR, 'cisa-kev', 'known_exploited_vulner
 class Flow(BaseFlow):
     @step
     def start(self):
-        self.next(self.download_cisa_kev)
+        self.next(self.download)
 
     @step
-    def download_cisa_kev(self):
+    def download(self):
         url = DOWNLOAD_URL
         path = DOWNLOAD_PATH
 
@@ -34,15 +40,32 @@ class Flow(BaseFlow):
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=4)
 
-        self.next(self.process_cisa_kev)
+        self.next(self.process)
 
     @step
-    def process_cisa_kev(self):
-        print(f'Processing CISA KEV')
-        for directory in [SILVER_RELATIONAL_DIR]:
-            os.makedirs(os.path.join(directory, 'cisa-kev'), exist_ok=True)        
+    def process(self):
+        for directory in [SILVER_RELATIONAL_DIR, GOLD_ANALYST_DIR]:
+            os.makedirs(os.path.join(directory, 'cisa-kev'), exist_ok=True)
 
-        util.run_sql_template_file(SQL_J2_FILE, data_dir=DATA_DIR)
+        steps = [
+            ETL_A, ETL_B
+        ]
+        for step in steps:
+            util.run_sql_template_file(step, data_dir=DATA_DIR)
+
+        self.next(self.build_workbooks)
+    
+    @step
+    def build_workbooks(self):
+        output_dir = os.path.join(GOLD_ANALYST_DIR, 'cisa-kev')
+        for input_path in WORKBOOK_TEMPLATES:
+            output_path = os.path.join(output_dir, os.path.basename(input_path).replace('.json.j2', '.xlsx'))
+            util.build_workbook_from_template(
+                template_path=input_path,
+                output_path=output_path,
+                generate_config=False,
+                data_dir=DATA_DIR
+            )
 
         self.next(self.end)
 
