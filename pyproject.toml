@@ -23,6 +23,11 @@ dependencies = [
 [project.scripts]
 pipeline = "pipeline.run:main"
 
+[tool.poetry.dependencies]
+# Install the local hodgepodge checkout in editable mode so changes are picked up
+# without reinstalling.
+hodgepodge = { path = "../hodgepodge", develop = true }
+
 [tool.poetry]
 packages = [
   { include = "pipeline" }

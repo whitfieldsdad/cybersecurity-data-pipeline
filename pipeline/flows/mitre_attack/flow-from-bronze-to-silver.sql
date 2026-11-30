@@ -218,6 +218,25 @@ CREATE OR REPLACE TABLE detection_strategies_to_analytics AS (
     WHERE o."type" = 'x-mitre-detection-strategy'
 );
 
+-- Detection strategies to techniques
+CREATE OR REPLACE TABLE detection_strategies_to_techniques AS (
+    SELECT
+        d.stix_id AS detection_strategy_stix_id,
+        d.id AS detection_strategy_id,
+        r.relationship_type,
+        t.stix_id AS technique_stix_id,
+        t.id AS technique_id,
+        r.description AS relationship_description,
+        r.created,
+        r.created_by_ref,
+        r.modified,
+        r.modified_by_ref
+    FROM relationships r
+    JOIN detection_strategies d ON r.source_ref = d.stix_id
+    JOIN techniques t ON r.target_ref = t.stix_id
+    WHERE r.relationship_type = 'detects'
+);
+
 -- Analytics
 -- * TODO: parse `x_mitre_mutable_elements`
 CREATE OR REPLACE TABLE analytics AS (
@@ -269,6 +288,23 @@ CREATE OR REPLACE TABLE analytics_to_log_sources AS (
         WHERE o."type" = 'x-mitre-analytic'
     )
     ORDER BY log_source_name, log_source_channel, analytic_id
+);
+
+-- Analytics to data components
+CREATE OR REPLACE TABLE analytics_to_data_components AS (
+    SELECT
+        analytic_stix_id,
+        analytic_id,
+        log_source.x_mitre_data_component_ref AS data_component_stix_id
+    FROM (
+        SELECT
+            o.stix_id AS analytic_stix_id,
+            o.id AS analytic_id,
+            UNNEST(o.x_mitre_log_source_references) AS log_source
+        FROM _objects o
+        WHERE o."type" = 'x-mitre-analytic'
+    )
+    ORDER BY analytic_id, data_component_stix_id
 );
 
 -- Data components
@@ -542,24 +578,6 @@ CREATE OR REPLACE TABLE campaigns_to_malware AS (
     WHERE r.relationship_type = 'uses'
 );
 
--- Detection strategies to techniques
-CREATE OR REPLACE TABLE detection_strategies_to_techniques AS (
-    SELECT
-        d.stix_id AS detection_strategy_stix_id,
-        d.id AS detection_strategy_id,
-        r.relationship_type,
-        t.stix_id AS technique_stix_id,
-        t.id AS technique_id,
-        r.description AS relationship_description,
-        r.created,
-        r.created_by_ref,
-        r.modified,
-        r.modified_by_ref
-    FROM relationships r
-    JOIN detection_strategies d ON r.source_ref = d.stix_id
-    JOIN techniques t ON r.target_ref = t.stix_id
-    WHERE r.relationship_type = 'detects'
-);
 
 COPY stix_ids_to_external_ids TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/stix-ids-to-external-ids.parquet';
 
@@ -578,6 +596,7 @@ COPY data_components TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relati
 COPY log_sources TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/log-sources.parquet';
 
 COPY analytics_to_log_sources TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/analytics-to-log-sources.parquet';
+COPY analytics_to_data_components TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/analytics-to-data-components.parquet';
 
 COPY data_components_to_log_sources TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/mitre-attack/data-components-to-log-sources.parquet';
 
