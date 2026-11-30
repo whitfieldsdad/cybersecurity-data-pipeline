@@ -27,8 +27,12 @@ class Flow(BaseFlow):
         for directory in [SILVER_RELATIONAL_DIR, GOLD_ANALYST_DIR]:
             os.makedirs(os.path.join(directory, 'mitre-attack'), exist_ok=True)
 
-        for file in [ETL_A, ETL_B]:
-            util.run_sql_template_file(file, data_dir=DATA_DIR)
+        steps = [
+            ETL_A,
+            ETL_B,
+        ]
+        for step in steps:
+            util.run_sql_template_file(step, data_dir=DATA_DIR)
 
         self.next(self.build_workbooks)
     

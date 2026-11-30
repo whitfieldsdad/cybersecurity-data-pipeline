@@ -109,58 +109,34 @@ CREATE OR REPLACE TABLE _intrusion_sets_to_techniques AS (
 );
 
 -- Tactics
--- * TODO: add total techniques
 CREATE OR REPLACE TABLE tactics AS (
     SELECT 
-        id, 
-        "name",
-        --"description"
+        *
     FROM _tactics
     ORDER BY id
 );
 
 -- Techniques
--- * TODO: add total campaigns
--- * TODO: add total intrusion sets
--- * TODO: add total malware
--- * TODO: add total tools
--- * TODO: add total courses of action
+
 CREATE OR REPLACE TABLE techniques AS (
     SELECT 
-        id, 
-        "name",
-        --"description",
-        "platforms"
+        *
     FROM _techniques
     ORDER BY id
 );
 
 -- Intrusion sets
--- * TODO: add total campaigns
--- * TODO: add total techniques
--- * TODO: add total malware
--- * TODO: add total tools
 CREATE OR REPLACE TABLE intrusion_sets AS (
     SELECT 
-        id, 
-        "name",
-        "aliases"
+        *
     FROM _intrusion_sets
     ORDER BY id
 );
 
 -- Campaigns
--- * TODO: add total intrusion sets
--- * TODO: add total techniques
--- * TODO: add total malware
--- * TODO: add total tools
 CREATE OR REPLACE TABLE campaigns AS (
     SELECT 
-        id, 
-        "name",
-        --"description",
-        first_seen AS first_seen,
-        last_seen AS last_seen,
+        *,
         EXTRACT(YEAR FROM age(last_seen, first_seen)) AS total_years,
         EXTRACT(MONTH FROM age(last_seen, first_seen)) AS total_months,
         EXTRACT(DAY FROM age(last_seen, first_seen)) AS total_days
@@ -169,43 +145,25 @@ CREATE OR REPLACE TABLE campaigns AS (
 );
 
 -- Courses of action
--- * TODO: add total techniques
 CREATE OR REPLACE TABLE courses_of_action AS (
     SELECT 
-        id, 
-        "name",
-        --"description"
+        *
     FROM _courses_of_action
     ORDER BY id
 );
 
 -- Malware
--- * TODO: add total campaigns
--- * TODO: add total intrusion sets
--- * TODO: add total techniques
 CREATE OR REPLACE TABLE malware AS (
     SELECT 
-        id, 
-        "name",
-        "aliases",
-        --"description",
-        "platforms",
-        "is_family"
+        *
     FROM _malware
     ORDER BY id
 );
 
 -- Tools
--- * TODO: add total campaigns
--- * TODO: add total intrusion sets
--- * TODO: add total techniques
 CREATE OR REPLACE TABLE tools AS (
     SELECT 
-        id, 
-        "name",
-        "aliases",
-        --"description",
-        "platforms"
+        *
     FROM _tools
     ORDER BY id
 );
@@ -213,8 +171,7 @@ CREATE OR REPLACE TABLE tools AS (
 -- Detection strategies
 CREATE OR REPLACE TABLE detection_strategies AS (
     SELECT 
-        id, 
-        "name"
+        *
     FROM _detection_strategies
     ORDER BY id
 );
@@ -222,10 +179,7 @@ CREATE OR REPLACE TABLE detection_strategies AS (
 -- Analytics
 CREATE OR REPLACE TABLE analytics AS (
     SELECT 
-        id, 
-        "name",
-        --"description",
-        "platforms"
+        *
     FROM _analytics
     ORDER BY id
 );
@@ -233,8 +187,7 @@ CREATE OR REPLACE TABLE analytics AS (
 -- Data components
 CREATE OR REPLACE TABLE data_components AS (
     SELECT 
-        id, 
-        "name"
+        *
     FROM _data_components
     ORDER BY id
 );
@@ -258,8 +211,10 @@ CREATE OR REPLACE TABLE campaigns_to_intrusion_sets AS (
         i.id AS intrusion_set_id,
         i.name AS intrusion_set_name,
         i.aliases AS intrusion_set_aliases,
+        c2i.relationship_type AS relationship_type,
         c.id AS campaign_id,
-        c.name AS campaign_name
+        c.name AS campaign_name,
+        c2i.relationship_description AS relationship_description
     FROM _campaigns_to_intrusion_sets c2i
     JOIN _campaigns c ON c.id = c2i.campaign_id
     JOIN _intrusion_sets i ON i.id = c2i.intrusion_set_id
@@ -271,10 +226,12 @@ CREATE OR REPLACE TABLE campaigns_to_ttps AS (
     SELECT
         c.id AS campaign_id,
         c.name AS campaign_name,
+        c2t.relationship_type AS relationship_type,
         ttp.tactic_id,
         ttp.tactic_name,
         ttp.technique_id,
-        ttp.technique_name
+        ttp.technique_name,
+        c2t.relationship_description AS relationship_description
     FROM _campaigns_to_techniques c2t
     JOIN ttps ttp ON c2t.technique_id = ttp.technique_id
     JOIN _campaigns c ON c2t.campaign_id = c.id
@@ -286,11 +243,13 @@ CREATE OR REPLACE TABLE campaigns_to_malware AS (
     SELECT
         c.id AS campaign_id,
         c.name AS campaign_name,
+        c2m.relationship_type AS relationship_type,
         m.id AS malware_id,
         m.name AS malware_name,
         m.aliases AS malware_aliases,
         m.is_family AS malware_is_family,
-        m.platforms AS malware_platforms
+        m.platforms AS malware_platforms,
+        c2m.relationship_description AS relationship_description
     FROM _campaigns_to_malware c2m
     JOIN _campaigns c ON c2m.campaign_id = c.id
     JOIN _malware m ON c2m.malware_id = m.id
@@ -302,10 +261,12 @@ CREATE OR REPLACE TABLE campaigns_to_tools AS (
     SELECT
         c.id AS campaign_id,
         c.name AS campaign_name,
+        c2t.relationship_type AS relationship_type,
         t.id AS tool_id,
         t.name AS tool_name,
         t.aliases AS tool_aliases,
-        t.platforms AS tool_platforms
+        t.platforms AS tool_platforms,
+        c2t.relationship_description AS relationship_description
     FROM _campaigns_to_tools c2t
     JOIN _campaigns c ON c2t.campaign_id = c.id
     JOIN _tools t ON c2t.tool_id = t.id
@@ -318,10 +279,12 @@ CREATE OR REPLACE TABLE intrusion_sets_to_ttps AS (
         intrusion_set.id AS intrusion_set_id,
         intrusion_set.name AS intrusion_set_name,
         intrusion_set.aliases AS intrusion_set_aliases,
+        i2t.relationship_type AS relationship_type,
         ttp.tactic_id,
         ttp.tactic_name,
         ttp.technique_id,
-        ttp.technique_name
+        ttp.technique_name,
+        i2t.relationship_description AS relationship_description
     FROM _intrusion_sets_to_techniques i2t
     JOIN ttps ttp ON i2t.technique_id = ttp.technique_id
     JOIN _intrusion_sets intrusion_set ON i2t.intrusion_set_id = intrusion_set.id
@@ -334,11 +297,13 @@ CREATE OR REPLACE TABLE intrusion_sets_to_malware AS (
         i.id AS intrusion_set_id,
         i.name AS intrusion_set_name,
         i.aliases AS intrusion_set_aliases,
+        i2m.relationship_type AS relationship_type,
         m.id AS malware_id,
         m.name AS malware_name,
         m.aliases AS malware_aliases,
         m.is_family AS malware_is_family,
-        m.platforms AS malware_platforms
+        m.platforms AS malware_platforms,
+        i2m.relationship_description AS relationship_description
     FROM _intrusion_sets_to_malware i2m
     JOIN _intrusion_sets i ON i2m.intrusion_set_id = i.id
     JOIN _malware m ON i2m.malware_id = m.id
@@ -351,10 +316,12 @@ CREATE OR REPLACE TABLE intrusion_sets_to_tools AS (
         i.id AS intrusion_set_id,
         i.name AS intrusion_set_name,
         i.aliases AS intrusion_set_aliases,
+        i2t.relationship_type AS relationship_type,
         t.id AS tool_id,
         t.name AS tool_name,
         t.aliases AS tool_aliases,
-        t.platforms AS tool_platforms
+        t.platforms AS tool_platforms,
+        i2t.relationship_description AS relationship_description
     FROM _intrusion_sets_to_tools i2t
     JOIN _intrusion_sets i ON i2t.intrusion_set_id = i.id
     JOIN _tools t ON i2t.tool_id = t.id
@@ -369,10 +336,12 @@ CREATE OR REPLACE TABLE malware_to_ttps AS (
         m.aliases AS malware_aliases,
         m.is_family AS malware_is_family,
         m.platforms AS malware_platforms,
+        t2m.relationship_type AS relationship_type,
         ttp.tactic_id,
         ttp.tactic_name,
         ttp.technique_id,
-        ttp.technique_name
+        ttp.technique_name,
+        t2m.relationship_description AS relationship_description
     FROM _techniques_to_malware t2m
     JOIN ttps ttp ON t2m.technique_id = ttp.technique_id
     JOIN _malware m ON t2m.malware_id = m.id
@@ -385,10 +354,12 @@ CREATE OR REPLACE TABLE tools_to_ttps AS (
         t.name AS tool_name,
         t.aliases AS tool_aliases,
         t.platforms AS tool_platforms,
+        t2t.relationship_type AS relationship_type,
         ttp.tactic_id,
         ttp.tactic_name,
         ttp.technique_id,
-        ttp.technique_name
+        ttp.technique_name,
+        t2t.relationship_description AS relationship_description
     FROM _techniques_to_tools t2t
     JOIN ttps ttp ON t2t.technique_id = ttp.technique_id
     JOIN _tools t ON t2t.tool_id = t.id
@@ -399,10 +370,12 @@ CREATE OR REPLACE TABLE courses_of_action_to_ttps AS (
     SELECT
         coa.id AS course_of_action_id,
         coa.name AS course_of_action_name,
+        t2c.relationship_type AS relationship_type,
         ttp.tactic_id,
         ttp.tactic_name,
         ttp.technique_id,
-        ttp.technique_name
+        ttp.technique_name,
+        t2c.relationship_description AS relationship_description
     FROM _techniques_to_courses_of_action t2c
     JOIN ttps ttp ON t2c.technique_id = ttp.technique_id
     JOIN _courses_of_action coa ON t2c.course_of_action_id = coa.id
@@ -416,14 +389,16 @@ CREATE OR REPLACE TABLE ttps_to_detection_strategies_to_log_sources AS (
         tactic.name AS tactic_name,
         technique.id AS technique_id,
         technique.name AS technique_name,
+        d2t.relationship_type AS relationship_type,
         ds.id AS detection_strategy_id,
         ds.name AS detection_strategy_name,
         a.id AS analytic_id,
         a.name AS analytic_name,
         dc.id AS data_component_id,
         dc.name AS data_component_name,
-        ls.name AS log_source_name,
-        ls.channel AS log_source_channel
+        a2ls.log_source_name,
+        a2ls.log_source_channel,
+        d2t.relationship_description AS relationship_description
     FROM _detection_strategies_to_analytics d2a
     JOIN _detection_strategies_to_techniques d2t ON d2t.detection_strategy_id = d2a.detection_strategy_id
     JOIN _tactics_to_techniques t2t ON d2t.technique_id = t2t.technique_id
@@ -432,8 +407,7 @@ CREATE OR REPLACE TABLE ttps_to_detection_strategies_to_log_sources AS (
     JOIN _detection_strategies ds ON d2a.detection_strategy_id = ds.id
     JOIN _analytics a ON d2a.analytic_stix_id = a.stix_id
     JOIN _analytics_to_log_sources a2ls ON a2ls.analytic_id = a.id
-    JOIN _log_sources ls ON a2ls.name = ls.name
-    JOIN _data_components dc ON ls.data_component_stix_id = dc.stix_id
+    JOIN _data_components dc ON a2ls.data_component_stix_id = dc.stix_id
     ORDER BY tactic_id, technique_id, detection_strategy_id, analytic_id, data_component_id, log_source_name
 );
 
@@ -457,13 +431,17 @@ CREATE OR REPLACE TABLE data_components_to_ttps AS (
     SELECT
         data_component_id,
         data_component_name,
+        relationship_type,
         tactic_id,
         tactic_name,
         technique_id,
-        technique_name
+        technique_name,
+        relationship_description
     FROM ttps_to_detection_strategies_to_log_sources
     ORDER BY data_component_id, tactic_id, technique_id
 );
+
+COPY techniques TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/techniques.parquet';
 
 COPY analytics TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/analytics.parquet';
 COPY campaigns TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/campaigns.parquet';
@@ -473,7 +451,6 @@ COPY detection_strategies TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/de
 COPY intrusion_sets TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/intrusion-sets.parquet';
 COPY malware TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/malware.parquet';
 COPY tactics TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/tactics.parquet';
-COPY techniques TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/techniques.parquet';
 COPY tools TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/tools.parquet';
 
 COPY ttps TO '{{ data_dir }}/layers/gold/analyst/mitre-attack/ttps.parquet';
