@@ -6,7 +6,7 @@ from metaflow import step
 from pipeline.flows.base.flow import BaseFlow
 import requests
 from pipeline import util
-from pipeline.constants import BRONZE_RAW_DIR, DATA_DIR, GOLD_ANALYST_DIR, SILVER_RELATIONAL_DIR
+from pipeline.constants import SILVER_PROCESSED_DIR, DATA_DIR, GOLD_ANALYST_DIR, SILVER_RELATIONAL_DIR
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -18,7 +18,7 @@ WORKBOOKS_DIR = os.path.join(DIR, "workbooks")
 WORKBOOK_TEMPLATES = glob.glob(os.path.join(WORKBOOKS_DIR, '*.json.j2'))
 
 DOWNLOAD_URL = 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
-DOWNLOAD_PATH = os.path.join(BRONZE_RAW_DIR, 'cisa-kev', 'known_exploited_vulnerabilities.json')
+DOWNLOAD_PATH = os.path.join(SILVER_PROCESSED_DIR, 'cisa-kev', 'known_exploited_vulnerabilities.json')
 
 
 class Flow(BaseFlow):

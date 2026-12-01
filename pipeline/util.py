@@ -6,8 +6,6 @@ from hodgepodge import spreadsheet_builder
 import jinja2
 import duckdb
 
-from pipeline.constants import COMPONENT_ID, COMPONENT_TEMP_DIR
-
 
 def run_sql_file(path: str):
     print(f'Processing SQL file with DuckDB: {path}')

@@ -10,7 +10,7 @@ COPY (
         epss,
         percentile
     FROM read_csv(
-        '{{ data_dir }}/layers/bronze/git/empiricalsec/epss_scores/202*/epss_scores-*-*-*.csv.gz',
+        '/home/tyler/src/whitfieldsdad/data/layers/bronze/git/empiricalsec/epss_scores/202*/epss_scores-*-*-*.csv.gz',
         header = true,
         auto_detect = false,
         strict_mode = false,
@@ -20,7 +20,7 @@ COPY (
         comment = '#'
     )
 )
-TO '{{ data_dir }}/layers/silver/hive/epss-scores'
+TO '/home/tyler/src/whitfieldsdad/data/layers/silver/hive/epss-scores'
 (
     FORMAT PARQUET,
     PARTITION_BY ("date"),
@@ -41,7 +41,7 @@ COPY (
             lag(epss) OVER epss_history AS previous_epss,
             lag(percentile) OVER epss_history AS previous_percentile
         FROM read_parquet(
-            '{{ data_dir }}/layers/silver/hive/epss-scores/*/*.parquet',
+            '/home/tyler/src/whitfieldsdad/data/layers/silver/hive/epss-scores/*/*.parquet',
             hive_partitioning = true
         )
         WINDOW epss_history AS (PARTITION BY cve ORDER BY "date" ASC)
@@ -60,8 +60,7 @@ COPY (
         100.0 * (percentile - previous_percentile) / nullif(previous_percentile, 0) AS percentile_percent_change
     FROM timeline
 )
-TO '{{ data_dir }}/layers/silver/relational/epss-scores/epss-score-changelog.parquet'
-(FORMAT PARQUET, COMPRESSION SNAPPY);
+TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/epss-scores/epss-score-changelog.parquet' (FORMAT PARQUET, COMPRESSION SNAPPY);
 
 -- EPSS scores
 -- * Only includes records where `epss` or `percentile` changed by at least 1%
@@ -72,12 +71,11 @@ COPY (
         epss,
         percentile
     FROM read_parquet(
-        '{{ data_dir }}/layers/silver/hive/epss-scores/*/*.parquet',
+        '/home/tyler/src/whitfieldsdad/data/layers/silver/hive/epss-scores/*/*.parquet',
         hive_partitioning = true
     )
 )
-TO '{{ data_dir }}/layers/silver/relational/epss-scores/epss-scores.parquet'
-(FORMAT PARQUET, COMPRESSION SNAPPY);
+TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/epss-scores/epss-scores.parquet' (FORMAT PARQUET, COMPRESSION SNAPPY);
 
 -- EPSS score history
 -- * Includes current, earliest, minimum, and maximum values of `epss` and `percentile` for each `cve`
@@ -103,11 +101,10 @@ COPY (
         MAX(epss) - MIN(epss) AS epss_range,
         MAX(percentile) - MIN(percentile) AS percentile_range
     FROM read_parquet(
-        '{{ data_dir }}/layers/silver/hive/epss-scores/*/*.parquet',
+        '/home/tyler/src/whitfieldsdad/data/layers/silver/hive/epss-scores/*/*.parquet',
         hive_partitioning = true
     )
     GROUP BY cve
     ORDER BY cve DESC
 )
-TO '{{ data_dir }}/layers/silver/relational/epss-scores/epss-score-history.parquet'
-(FORMAT PARQUET, COMPRESSION SNAPPY);
+TO '/home/tyler/src/whitfieldsdad/data/layers/silver/relational/epss-scores/epss-score-history.parquet' (FORMAT PARQUET, COMPRESSION SNAPPY);

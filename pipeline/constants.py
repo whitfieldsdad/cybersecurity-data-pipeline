@@ -1,7 +1,6 @@
 from pipeline import files
 
 import os
-import tempfile
 
 GIT_DIR = DATA_PIPELINE_DIR = files.get_project_root()
 
@@ -28,9 +27,6 @@ _load_env_file()
 _check_env()
 
 JSON_INDENT = 4
-
-COMPONENT_ID = '79527e84-f8c0-4ee6-97fd-637ae4c4c211'
-COMPONENT_TEMP_DIR = os.path.join(tempfile.gettempdir(), COMPONENT_ID)
 
 DATA_DIR = files.get_real_path(os.getenv('DATA_DIR'))
 

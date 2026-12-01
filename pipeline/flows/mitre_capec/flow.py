@@ -9,8 +9,8 @@ from pipeline.constants import DATA_DIR, GOLD_ANALYST_DIR, SILVER_RELATIONAL_DIR
 
 DIR = os.path.dirname(os.path.abspath(__file__))
 
-ETL_A = os.path.join(DIR, "bronze-to-silver.sql.j2")
-ETL_B = os.path.join(DIR, "silver-to-gold.sql.j2")
+ETL_A = os.path.join(DIR, "etl", "bronze-to-silver.sql.j2")
+ETL_B = os.path.join(DIR, "etl", "silver-to-gold.sql.j2")
 
 WORKBOOKS_DIR = os.path.join(DIR, "workbooks")
 WORKBOOK_TEMPLATES = glob.glob(os.path.join(WORKBOOKS_DIR, '*.json.j2'))

@@ -1,15 +1,17 @@
 from metaflow import step
 from pipeline.flows.base.flow import BaseFlow
-from pipeline.constants import BRONZE_RAW_DIR, BRONZE_RAW_DIR
+from pipeline.constants import BRONZE_RAW_DIR, DATA_DIR, SILVER_PROCESSED_DIR, SILVER_RELATIONAL_DIR
+from pipeline import util
 
 import cwe.client
 import os
 
 DIR = os.path.dirname(os.path.abspath(__file__))
-J2_FILE = os.path.join(DIR, "etl.sql.j2")
+
+ETL_A = os.path.join(DIR, "etl", "bronze-to-silver.sql.j2")
 
 RAW_CWE_PATH = os.path.join(BRONZE_RAW_DIR, "mitre-cwe/weakness-catalog.xml")
-PROCESSED_CWE_PATH = os.path.join(BRONZE_RAW_DIR, "mitre-cwe/weakness-catalog.json")
+PROCESSED_CWE_PATH = os.path.join(SILVER_PROCESSED_DIR, "mitre-cwe/weakness-catalog.json")
 
 
 class Flow(BaseFlow):
@@ -19,14 +21,21 @@ class Flow(BaseFlow):
 
     @step
     def download(self):
-        for path in [RAW_CWE_PATH, PROCESSED_CWE_PATH]:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
+        for output_dir in [BRONZE_RAW_DIR, SILVER_PROCESSED_DIR, SILVER_RELATIONAL_DIR]:
+            output_dir = os.path.join(output_dir, "mitre-cwe")
+            os.makedirs(output_dir, exist_ok=True)
 
         cwe.client.download_weakness_catalog(RAW_CWE_PATH)
         cwe.client.convert_from_xml_to_json(RAW_CWE_PATH, PROCESSED_CWE_PATH)
 
-        self.next(self.end)
+        self.next(self.process)
 
+    @step
+    def process(self):
+        for file in [ETL_A]:
+            util.run_sql_template_file(file, data_dir=DATA_DIR)
+
+        self.next(self.end)
 
     @step
     def end(self):

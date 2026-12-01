@@ -1,7 +1,7 @@
 from hodgepodge.json_encoder import JSONEncoder
 from metaflow import step
 from pipeline.flows.base.flow import BaseFlow
-from pipeline.constants import BRONZE_RAW_DIR, SILVER_PROCESSED_DIR, \
+from pipeline.constants import SILVER_PROCESSED_DIR, SILVER_PROCESSED_DIR, \
     SILVER_RELATIONAL_DIR, SILVER_STIX2_DIR
 
 import fnmatch
@@ -14,7 +14,7 @@ MAX_THREADS = 4
 
 INPUT_FILE_PATTERNS = [
     #f'{BRONZE_RAW_DIR}/*/*.json',
-    f'{BRONZE_RAW_DIR}/*/*.jsonl',
+    f'{SILVER_PROCESSED_DIR}/*/*.jsonl',
     #f'{SILVER_PROCESSED_DIR}/*/*.json',
     #f'{SILVER_PROCESSED_DIR}/*/*.parquet',
     #f'{SILVER_PROCESSED_DIR}/*/*.jsonl.gz',
